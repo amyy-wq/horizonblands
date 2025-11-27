@@ -1,172 +1,242 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const body = document.getElementById('lumen-body');
-    const themeSelector = document.getElementById('theme-selector');
-    const timeSwitcherBtn = document.getElementById('time-switcher-btn');
-    const heroTitle = document.getElementById('hero-title');
-    const heroText = document.getElementById('hero-text');
-    const menuToggleBtn = document.getElementById('menu-toggle');
-    const mainNav = document.querySelector('.main-nav');
-    
-    // Элементы для Корзины и Каталога
-    const catalogButton = document.querySelector('.large-btn'); 
-    const addToCartButtons = document.querySelectorAll('.product-card .small-btn'); 
-    const cartIcon = document.querySelector('.cart-icon');
-    const cartCounter = document.getElementById('cart-counter');
-    const modal = document.getElementById('cart-modal'); 
-    const closeModalBtn = document.querySelector('.close-btn');
-    const cartContent = document.getElementById('cart-items'); 
+    // ----------------------------------------------------------------
+    // 1. Управление Корзиной и Товарами
+    // ----------------------------------------------------------------
 
-    // --- Логика Смены Тем и Контента ---
-    const TIME_STATES = ['time-morning', 'time-day', 'time-evening', 'time-night'];
-    let currentTimeIndex = 3; 
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const products = [
+        { id: 1, name: 'Тайный Бленд', price: 2600, description: 'Глубокий, шоколадный аромат...' },
+        { id: 2, name: 'Безмятежный Закат', price: 1600, description: 'Травяной сбор, не содержащий кофеина...' },
+        { id: 3, name: 'Солнечный Импульс', price: 1800, description: 'Чисто-арабика из Эфиопии...' },
+        { id: 4, name: 'Утренний Чай "Zen"', price: 1300, description: 'Ваш идеальный проводник...' }
+    ];
+    const CURRENCY = ' тг'; 
 
-    const CONTENT_MAP = {
-        'calm-morning': { title: "Свежесть Умиротворения", text: "Начните день с медленных глотков и тишины. Наш лучший мятный бленд." },
-        'calm-day': { title: "Дзен Посреди Дня", text: "Сбалансируйте суету с нашим мягким зеленым чаем." },
-        'calm-evening': { title: "Время Сбавить Темп", text: "Глубокие синие оттенки. Выберите успокаивающий травяной сбор." },
-        'calm-night': { title: "Полный Покой", text: "Максимальная темнота. Редкие травяные сборы для идеального сна." },
-        
-        'energetic-morning': { title: "Кофеин для Прорыва!", text: "Желтый импульс для старта! Наш самый крепкий утренний эспрессо." },
-        'energetic-day': { title: "Взрыв Яркого Вкуса", text: "Насыщенный оранжевый. Держите ритм с нашим премиум-латте." },
-        'energetic-evening': { title: "Тёплый Драйв", text: "Кофейный вечер. Уютные, но бодрящие напитки для поздней работы." },
-        'energetic-night': { title: "Ночное Движение", text: "Тёмный фон, яркие идеи. Горячий шоколад с перцем для вдохновения." },
+    const isCartPage = window.location.pathname.includes('cart.html');
 
-        'mystic-morning': { title: "Пастель Таинственности", text: "Лаванда и фиалка. Откройте загадочный мир с первыми лучами солнца." },
-        'mystic-day': { title: "Насыщенный Аметист", text: "Время для элитных сортов. Ваш день, окрашенный тайной." },
-        'mystic-evening': { title: "Сумеречный Индиго", text: "Глубокий фиолет. Редкие чаи и десерты для мистического вечера." },
-        'mystic-night': { title: "Полночный Малиновый Неон", text: "Откройте наш эксклюзивный ночной бленд 'Тайный Клуб'. Только для сов." }
-    };
-
-    function updateTheme(manualTimeClass = null) {
-        const selectedTheme = themeSelector.value; 
-        let timeClass = manualTimeClass || TIME_STATES[currentTimeIndex];
-
-        body.className = body.className.split(' ').filter(c => 
-            !c.startsWith('theme-') && !c.startsWith('time-')
-        ).join(' ');
-        body.classList.add(`theme-${selectedTheme}`);
-        body.classList.add(timeClass);
-
-        const timeName = timeClass.replace('time-', '');
-        timeSwitcherBtn.textContent = `Время: ${timeName.charAt(0).toUpperCase() + timeName.slice(1)} 🔄`;
-
-        const key = `${selectedTheme}-${timeName}`;
-        const content = CONTENT_MAP[key];
-        if (content) {
-            heroTitle.textContent = content.title;
-            heroText.textContent = content.text;
-        }
+    function saveCart() {
+        localStorage.setItem('cart', JSON.stringify(cart));
     }
-    
-    timeSwitcherBtn.addEventListener('click', () => {
-        currentTimeIndex = (currentTimeIndex + 1) % TIME_STATES.length;
-        updateTheme(TIME_STATES[currentTimeIndex]);
-    });
 
-    themeSelector.addEventListener('change', () => {
-        updateTheme(TIME_STATES[currentTimeIndex]); 
-    });
+    function updateCartCount() {
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const countElements = document.querySelectorAll('#cart-count-nav'); 
+        countElements.forEach(el => el.textContent = count);
+        return count;
+    }
 
-    menuToggleBtn.addEventListener('click', () => {
-        mainNav.classList.toggle('is-open');
-    });
+    function calculateTotal() {
+        return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+    }
 
-    // --- Логика 1: Прокрутка к Каталогу ---
-    catalogButton.addEventListener('click', () => {
-        const catalogSection = document.getElementById('catalog');
-        if (catalogSection) {
-            catalogSection.scrollIntoView({ behavior: 'smooth' });
-        }
-    });
+    function renderCartItems() {
+        if (!isCartPage) return;
+        
+        const cartItemsContainer = document.getElementById('cart-items-page');
+        const cartTotalElement = document.getElementById('cart-total-page');
 
-    // --- Логика 2: Простая Корзина (восстановлена + удаление) ---
-    // Корзина хранит простые объекты { name: '...', price: '1234 тг' }
-    let cart = []; 
+        if (!cartItemsContainer || !cartTotalElement) return;
 
-    function updateCartDisplay() {
-        // Обновляем счетчик в хедере
-        cartCounter.textContent = `(${cart.length})`;
-
-        // Обновляем содержимое модального окна
+        cartItemsContainer.innerHTML = '';
+        
         if (cart.length === 0) {
-            cartContent.innerHTML = '<p>Ваша корзина пуста.</p>';
+            cartItemsContainer.innerHTML = '<p>Ваша корзина пуста.</p>';
         } else {
-            // Отображение товаров
-            cartContent.innerHTML = cart.map((item, index) => {
-                const itemPrice = item.price.replace(' тг', '').trim();
-                return `
-                    <div class="cart-item">
-                        <span>${item.name}</span>
-                        <span>${item.price}</span>
-                        
-                        <button class="cta-button remove-from-cart-btn" data-index="${index}">X</button>
+            cart.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.classList.add('cart-item');
+                itemElement.innerHTML = `
+                    <span>${item.name} (${item.quantity} шт.)</span>
+                    <div>
+                        <span>${(item.price * item.quantity).toFixed(0)}${CURRENCY}</span>
+                        <button class="remove-from-cart-btn" data-id="${item.id}">
+                            &times;
+                        </button>
                     </div>
                 `;
-            }).join('');
-            
-            // Расчет общей суммы
-            const total = cart.reduce((sum, item) => {
-                const priceValue = parseFloat(item.price.replace(' тг', '').replace(' ', '').trim());
-                return sum + (isNaN(priceValue) ? 0 : priceValue);
-            }, 0);
-            
-            // Добавляем общий итог
-            cartContent.innerHTML += `<div class="cart-total"><strong>Итого: ${total.toFixed(0)} тг</strong></div>
-                                     <button class="cta-button small-btn checkout-btn">Оформить заказ</button>`;
-                                     
-            // Назначаем обработчик для кнопки "Удалить"
-            document.querySelectorAll('.remove-from-cart-btn').forEach(button => {
-                button.addEventListener('click', (e) => {
-                    const indexToRemove = parseInt(e.target.dataset.index);
-                    cart.splice(indexToRemove, 1); // Удаляем элемент по индексу
-                    updateCartDisplay(); // Перерисовываем корзину
-                });
+                cartItemsContainer.appendChild(itemElement);
             });
-            
-            // Обработчик для кнопки "Оформить заказ"
-            document.querySelector('.checkout-btn').addEventListener('click', () => {
-                alert('Заказ оформлен! Спасибо за покупку.');
-                cart = []; // Очистка корзины
-                modal.style.display = 'none';
-                updateCartDisplay();
-            });
+        }
+        
+        cartTotalElement.textContent = `${calculateTotal().toFixed(0)}${CURRENCY}`;
+    }
+
+    function addToCart(productId) {
+        const product = products.find(p => p.id === productId);
+        const existingItem = cart.find(item => item.id === productId);
+
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else if (product) {
+            cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1 });
+        }
+        
+        saveCart();
+        updateCartCount();
+        if (isCartPage) renderCartItems(); 
+    }
+
+    function removeFromCart(productId) {
+        cart = cart.filter(item => item.id !== productId);
+        saveCart();
+        updateCartCount();
+        if (isCartPage) renderCartItems();
+    }
+
+    // Обработчик для всех кнопок Корзины (Добавление, Удаление, Оформление)
+    document.body.addEventListener('click', (e) => {
+        // --- Добавление товара (на index.html) ---
+        if (e.target.classList.contains('add-to-cart-btn')) {
+            const productId = parseInt(e.target.dataset.id);
+            if (!isNaN(productId)) { 
+                addToCart(productId);
+                e.target.textContent = 'Добавлено!';
+                e.target.disabled = true;
+                setTimeout(() => {
+                    e.target.textContent = 'В корзину';
+                    e.target.disabled = false;
+                }, 500);
+            }
+        }
+        
+        // --- Удаление товара (на cart.html) ---
+        if (isCartPage) {
+            const removeButton = e.target.closest('.remove-from-cart-btn');
+            if (removeButton) {
+                const productId = parseInt(removeButton.dataset.id);
+                if (!isNaN(productId)) {
+                    removeFromCart(productId);
+                }
+            }
+        }
+        
+        // --- Оформление заказа (на cart.html) ---
+        if (isCartPage && e.target.id === 'finalize-checkout-btn') {
+            if (cart.length === 0) {
+                alert('Ваша корзина пуста. Добавьте товары перед оформлением.');
+                return;
+            }
+            alert('Заказ на сумму ' + calculateTotal().toFixed(0) + CURRENCY + ' оформлен! Спасибо за покупку.');
+            cart = []; 
+            saveCart();
+            updateCartCount();
+            renderCartItems();
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // 2. Управление Темами и Временем (ИСПРАВЛЕНО)
+    // ----------------------------------------------------------------
+    
+    const themeSelector = document.getElementById('theme-selector');
+    const timeSwitcherBtn = document.getElementById('time-switcher-btn');
+    const THEMES = ['theme-mystic', 'theme-calm', 'theme-energetic'];
+    const TIMES = ['time-night', 'time-morning', 'time-day', 'time-evening'];
+
+    function changeTheme(newTheme) {
+        // Удаляем все темы и добавляем выбранную
+        document.body.classList.remove(...THEMES);
+        document.body.classList.add('theme-' + newTheme);
+        localStorage.setItem('selectedTheme', 'theme-' + newTheme);
+    }
+    
+    function updateThemeByTime() {
+        const hours = new Date().getHours();
+        let timeClass;
+        
+        if (hours >= 6 && hours < 12) {
+            timeClass = 'time-morning';
+        } else if (hours >= 12 && hours < 18) {
+            timeClass = 'time-day';
+        } else if (hours >= 18 && hours < 22) {
+            timeClass = 'time-evening';
+        } else {
+            timeClass = 'time-night';
+        }
+        
+        document.body.classList.remove(...TIMES);
+        document.body.classList.add(timeClass);
+    }
+    
+    // Функция для ПРИНУДИТЕЛЬНОЙ смены времени
+    function forceTimeChange() {
+        const currentClasses = Array.from(document.body.classList);
+        let currentIndex = -1;
+        
+        // Находим текущее время
+        for (let i = 0; i < TIMES.length; i++) {
+            if (currentClasses.includes(TIMES[i])) {
+                currentIndex = i;
+                break;
+            }
+        }
+        
+        // Выбираем следующее время
+        const nextIndex = (currentIndex + 1) % TIMES.length;
+        const nextTimeClass = TIMES[nextIndex];
+
+        // Меняем класс
+        document.body.classList.remove(...TIMES);
+        document.body.classList.add(nextTimeClass);
+        // Тут можно было бы сохранить в localStorage, но для простоты не будем
+    }
+
+    // ОБРАБОТЧИКИ ДЛЯ ТЕМЫ И ВРЕМЕНИ
+    if (themeSelector) {
+        themeSelector.addEventListener('change', (e) => {
+            changeTheme(e.target.value);
+        });
+    }
+
+    if (timeSwitcherBtn) {
+        timeSwitcherBtn.addEventListener('click', forceTimeChange);
+    }
+
+    // ----------------------------------------------------------------
+    // 3. Навигация и Хедер
+    // ----------------------------------------------------------------
+
+    const header = document.querySelector('.header');
+    const toggleBtn = document.querySelector('.menu-toggle-btn');
+    const nav = document.querySelector('.main-nav');
+
+    function toggleMenu() {
+        if (nav) {
+            nav.classList.toggle('is-open');
         }
     }
 
-    // Добавление товара в корзину
-    addToCartButtons.forEach(button => {
-        button.addEventListener('click', (e) => {
-            const card = e.target.closest('.product-card');
-            if (card) {
-                const name = card.querySelector('h4').textContent;
-                const priceText = card.querySelector('.price').textContent;
-                
-                // Добавляем объект в корзину
-                cart.push({ name, price: priceText }); 
-                updateCartDisplay();
-                alert(`"${name}" добавлен в корзину!`);
-            }
-        });
-    });
-
-    // Открытие модального окна
-    cartIcon.addEventListener('click', () => {
-        updateCartDisplay(); 
-        modal.style.display = 'block';
-    });
-
-    // Закрытие модального окна
-    closeModalBtn.addEventListener('click', () => {
-        modal.style.display = 'none';
-    });
-
-    window.addEventListener('click', (e) => {
-        if (e.target === modal) {
-            modal.style.display = 'none';
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', toggleMenu);
+    }
+    
+    window.addEventListener('scroll', () => {
+        if (header && window.scrollY > 50) {
+            header.style.backgroundColor = 'rgba(0, 0, 0, 0.8)'; 
+            header.style.backdropFilter = 'blur(10px)';
+        } else if (header) {
+            header.style.backgroundColor = 'transparent';
+            header.style.backdropFilter = 'none';
         }
     });
+
+    // ----------------------------------------------------------------
+    // 4. Инициализация
+    // ----------------------------------------------------------------
     
-    // Инициализация
-    updateTheme(TIME_STATES[currentTimeIndex]);
-    updateCartDisplay();
+    // Проверяем, есть ли сохраненная тема, иначе mystic
+    const savedTheme = localStorage.getItem('selectedTheme') || 'theme-mystic';
+    document.body.classList.remove(...THEMES);
+    document.body.classList.add(savedTheme);
+    // Устанавливаем селектор в соответствии с сохраненной темой
+    if (themeSelector) {
+        themeSelector.value = savedTheme.replace('theme-', '');
+    }
+
+    updateThemeByTime();
+    updateCartCount();
+    
+    if (isCartPage) {
+        renderCartItems();
+    }
 });

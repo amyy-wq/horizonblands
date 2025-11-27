@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина | Horizon Blends</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="theme-mystic time-night">
+
+    <header class="header">
+        <a href="index.html" class="logo">Horizon Blends</a>
+        <nav class="main-nav">
+            <a href="index.html#about">О нас</a>
+            <a href="index.html#catalog">Каталог</a>
+            <a href="index.html#concept">Концепция</a>
+            <a href="index.html#contact">Контакты</a>
+            <a href="cart.html" class="cart-icon">Корзина (<span id="cart-count-nav">0</span>)</a>
+        </nav>
+        <div class="controls">
+            <button class="menu-toggle-btn" aria-label="Открыть меню"><i class="fas fa-bars"></i></button>
+        </div>
+    </header>
+
+    <div class="content-container">
+
+        <section class="section cart-page-section">
+            <h2>🛒 Ваша Корзина</h2>
+            <div id="cart-items-page" class="cart-items-list">
+                <p>Ваша корзина пуста.</p>
+            </div>
+
+            <div class="cart-summary-container">
+                <div class="cart-total">
+                    <span>Итого:</span>
+                    <span id="cart-total-page">0 тг</span>
+                </div>
+                
+                <button class="cta-button checkout-btn" id="finalize-checkout-btn">
+                    Оформить заказ
+                </button>
+                
+                <p class="continue-shopping">
+                    <a href="index.html">← Продолжить покупки</a>
+                </p>
+            </div>
+            
+        </section>
+
+    </div>
+
+    <footer class="footer section">
+        <p>Horizon Blends. Все права защищены. &copy; 2025.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

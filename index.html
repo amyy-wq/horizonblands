@@ -6,6 +6,7 @@
     <title>Horizon Blends: Бутик Ароматов и Настроений</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body id="lumen-body" class="theme-mystic time-night">
 
@@ -15,13 +16,14 @@
         <button id="menu-toggle" class="menu-toggle-btn">☰</button> 
         
         <nav class="main-nav">
-            <a href="#about">О нас</a> <a href="#catalog">Каталог</a>
+            <a href="#about">О нас</a>
+            <a href="#catalog">Каталог</a>
             <a href="#concept">Концепция</a>
             <a href="#contact">Контакты</a>
         </nav>
         
         <div class="controls">
-            <div class="cart-icon">Корзина <span id="cart-counter">(4)</span></div>
+            <a href="cart.html" class="cart-icon">Корзина <span id="cart-count-nav">0</span></a>
 
             <select id="theme-selector">
                 <option value="calm">Умиротворённый</option>
@@ -38,21 +40,21 @@
         <section id="hero" class="section hero">
             <h2 id="hero-title">Полночный Малиновый Неон</h2>
             <p id="hero-text">Откройте наш эксклюзивный ночной бленд "Тайный Клуб".</p>
-            <button class="cta-button large-btn">Перейти в Каталог</button>
+            <a href="#catalog" class="cta-button large-btn">Перейти в Каталог</a>
         </section>
         
         <section id="about" class="section about">
-    <h3><span class="about-title-highlight">Наша История и Ценности</span></h3>
-    <div class="about-content-wrapper">
-        <div class="about-image-placeholder">
-            <img src="your-about-image.jpg" alt="О нас"> 
-        </div>
-        <div class="about-text-content">
-            <p>Horizon Blends был основан в 2020 году с целью создания напитков, которые не просто бодрят или успокаивают, но и гармонизируют ваш день. Мы верим, что каждый момент требует своего уникального вкуса, и наша миссия — предоставить вам этот идеальный бленд, настроенный на ваш личный горизонт настроения. Мы строго следим за этичностью сбора сырья и используем только **органически чистые** ингредиенты, чтобы каждый глоток был не только вкусным, но и полезным для здоровья и планеты.</p>
-            <p>Наша философия: "Меняй настрой, а не место". С нашими блендами вы можете переключаться между состояниями покоя, энергии и вдохновения, оставаясь при этом в гармонии с собой.</p>
-        </div>
-    </div>
-</section>
+            <h3><span class="about-title-highlight">Наша История и Ценности</span></h3>
+            <div class="about-content-wrapper">
+                <div class="about-image-placeholder">
+                    <img src="your-about-image.jpg" alt="О нас"> 
+                </div>
+                <div class="about-text-content">
+                    <p>Horizon Blends был основан в 2020 году с целью создания напитков, которые не просто бодрят или успокаивают, но и гармонизируют ваш день. Мы верим, что каждый момент требует своего уникального вкуса, и наша миссия — предоставить вам этот идеальный бленд, настроенный на ваш личный горизонт настроения. Мы строго следим за этичностью сбора сырья и используем только **органически чистые** ингредиенты, чтобы каждый глоток был не только вкусным, но и полезным для здоровья и планеты.</p>
+                    <p>Наша философия: "Меняй настрой, а не место". С нашими блендами вы можете переключаться между состояниями покоя, энергии и вдохновения, оставаясь при этом в гармонии с собой.</p>
+                </div>
+            </div>
+        </section>
         
         <section id="concept" class="section concept">
             <h3>Философия Horizon Blends</h3>
@@ -71,7 +73,7 @@
                         <h4>Тайный Бленд</h4>
                         <p class="description">Глубокий, шоколадный аромат с нотами инжира, ванили и черной смородины. Идеально подходит для позднего вечера и ночи, когда требуется максимальная концентрация и глубина вкуса.</p>
                         <span class="price">2600 тг</span>
-                        <button class="cta-button small-btn">В корзину</button>
+                        <button class="cta-button small-btn add-to-cart-btn" data-id="1">В корзину</button>
                     </div>
                 </div>
 
@@ -83,7 +85,7 @@
                         <h4>Безмятежный Закат</h4>
                         <p class="description">Травяной сбор, не содержащий кофеина, на основе лаванды, ромашки и мелиссы. Способствует расслаблению и мягкому переходу к ночному отдыху. Рекомендуется за час до сна.</p>
                         <span class="price">1600 тг</span>
-                        <button class="cta-button small-btn">В корзину</button>
+                        <button class="cta-button small-btn add-to-cart-btn" data-id="2">В корзину</button>
                     </div>
                 </div>
                 
@@ -95,7 +97,7 @@
                         <h4>Солнечный Импульс</h4>
                         <p class="description">Чисто-арабика из Эфиопии с высоким содержанием кофеина. Имеет яркий цитрусовый вкус и легкую горчинку. Идеально подходит для старта продуктивного дня или активного полудня.</p>
                         <span class="price">1800 тг</span>
-                        <button class="cta-button small-btn">В корзину</button>
+                        <button class="cta-button small-btn add-to-cart-btn" data-id="3">В корзину</button>
                     </div>
                 </div>
 
@@ -107,7 +109,7 @@
                         <h4>Утренний Чай "Zen"</h4>
                         <p class="description">ваш идеальный проводник в спокойный и продуктивный день. "Zen" создан из отборных листьев белого чая (для нежной базы) и обогащен классическим трио расслабляющих трав: ромашкой, мелиссой и цветами липы.</p>
                         <span class="price">1300 тг</span>
-                        <button class="cta-button small-btn">В корзину</button>
+                        <button class="cta-button small-btn add-to-cart-btn" data-id="4">В корзину</button>
                     </div>
                 </div>
             </div>
@@ -132,7 +134,7 @@
         </section>
     </main>
     
-   <footer class="footer">
+    <footer class="footer">
         <p>Horizon Blends. Все права защищены. &copy; 2025.</p>
         <div class="social-links">
             <a href="#" aria-label="Instagram">Instagram</a>
@@ -141,14 +143,6 @@
         </div>
     </footer>
 
-    <div id="cart-modal" class="modal">
-        <div class="modal-content">
-            <span class="close-btn">&times;</span>
-            <h2>Ваша Корзина</h2>
-            <div id="cart-items">
-                </div>
-        </div>
-    </div>
     <script src="script.js"></script>
 </body>
 </html>
